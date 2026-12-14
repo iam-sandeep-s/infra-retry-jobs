@@ -76,7 +76,8 @@ for i in $(seq 1 "$ATTEMPTS"); do
   fi
 
   if grep -qiE "Out of host capacity|Out of capacity|TooManyRequests|InternalError|\"status\": (429|500|502|503)" <<< "$out"; then
-    echo "Capacity/API unavailable."
+    reason=$(sed -n '/^{/,$p' <<< "$out" | jq -r '"\(.status) \(.code): \(.message)"' 2>/dev/null)
+    echo "Retryable: ${reason:-unparsed error}"
     [ "$i" -lt "$ATTEMPTS" ] && sleep "$INTERVAL"
     continue
   fi
