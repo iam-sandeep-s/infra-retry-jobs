@@ -1,0 +1,49 @@
+name: oci-a1-retry
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write # lets the script disable this workflow after success
+
+concurrency:
+  group: oci-a1-retry
+  cancel-in-progress: false
+
+jobs:
+  launch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install OCI CLI
+        run: pipx install oci-cli
+
+      - name: Try to launch A1 instance
+        run: bash scripts/oci-a1-launch.sh
+        env:
+          OCI_CLI_USER: ${{ secrets.OCI_USER_OCID }}
+          OCI_CLI_TENANCY: ${{ secrets.OCI_TENANCY_OCID }}
+          OCI_CLI_FINGERPRINT: ${{ secrets.OCI_FINGERPRINT }}
+          OCI_CLI_KEY_CONTENT: ${{ secrets.OCI_PRIVATE_KEY }}
+          OCI_CLI_REGION: ap-hyderabad-1
+          OCI_CLI_SUPPRESS_FILE_PERMISSIONS_WARNING: "True"
+          COMPARTMENT_ID: ${{ secrets.OCI_COMPARTMENT_OCID }}
+          AD_NAME: ${{ secrets.OCI_AD_NAME }}
+          SUBNET_ID: ${{ secrets.OCI_SUBNET_OCID }}
+          IMAGE_ID: ${{ secrets.OCI_IMAGE_OCID }}
+          SSH_PUBLIC_KEY: ${{ secrets.SSH_PUBLIC_KEY }}
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          INSTANCE_NAME: ${{ vars.INSTANCE_NAME }}
+          OCPUS: ${{ vars.OCPUS }}
+          MEMORY_GB: ${{ vars.MEMORY_GB }}
+          BOOT_GB: ${{ vars.BOOT_GB }}
+          ATTEMPTS: ${{ vars.ATTEMPTS }}
+          INTERVAL: ${{ vars.INTERVAL }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
