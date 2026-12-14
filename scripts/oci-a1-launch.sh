@@ -91,4 +91,7 @@ done
 if [ $(( START_HOUR % 6 )) -eq 0 ] && [ "$START_MIN" -lt 5 ]; then
   notify "[OCI A1] Still retrying; out of capacity."
 fi
+
+# Cron alone proved unreliable on a new repo; the concurrency group queues this behind the current run.
+gh workflow run oci-a1-retry.yml || true
 exit 0
