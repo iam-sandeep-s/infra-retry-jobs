@@ -9,6 +9,8 @@ MEMORY_GB="${MEMORY_GB:-12}"
 BOOT_GB="${BOOT_GB:-50}"
 ATTEMPTS="${ATTEMPTS:-5}"
 INTERVAL="${INTERVAL:-50}"
+START_HOUR=$(date -u +%-H)
+START_MIN=$(date -u +%-M)
 
 notify() {
   [ -n "${TG_BOT_TOKEN:-}" ] || return 0
@@ -85,8 +87,8 @@ for i in $(seq 1 "$ATTEMPTS"); do
   fail "Launch failed: $out"
 done
 
-# Heartbeat roughly every 6 hours (UTC)
-if [ $(( 10#$(date -u +%H) % 6 )) -eq 0 ] && [ "$(date -u +%-M)" -lt 5 ]; then
+# Heartbeat roughly every 6 hours (UTC), keyed on run start since runs last ~4 min
+if [ $(( START_HOUR % 6 )) -eq 0 ] && [ "$START_MIN" -lt 5 ]; then
   notify "[OCI A1] Still retrying; out of capacity."
 fi
 exit 0
