@@ -33,6 +33,8 @@ if [ $rc -ne 0 ]; then
   fail "Instance lookup failed: $existing"
 fi
 
+: "${existing:=0}" # the CLI prints nothing when the list is empty
+
 if [ "$existing" != "0" ]; then
   echo "Instance '$NAME' already exists."
   notify "[OCI A1] Instance '$NAME' exists. Disabling workflow."
