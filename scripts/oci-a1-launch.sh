@@ -49,7 +49,7 @@ source_details=$(jq -nc --arg i "$IMAGE_ID" --argjson s "$BOOT_GB" \
 
 for i in $(seq 1 "$ATTEMPTS"); do
   echo "Attempt $i/$ATTEMPTS"
-  out=$(oci compute instance launch \
+  out=$(oci compute instance launch --no-retry \
     --compartment-id "$COMPARTMENT_ID" \
     --availability-domain "$AD_NAME" \
     --display-name "$NAME" \
