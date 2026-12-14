@@ -7,8 +7,8 @@ NAME="${INSTANCE_NAME:-oci-a1-instance}"
 OCPUS="${OCPUS:-2}"
 MEMORY_GB="${MEMORY_GB:-12}"
 BOOT_GB="${BOOT_GB:-50}"
-ATTEMPTS="${ATTEMPTS:-5}"
-INTERVAL="${INTERVAL:-50}"
+ATTEMPTS="${ATTEMPTS:-3}"
+INTERVAL="${INTERVAL:-90}"
 START_HOUR=$(date -u +%-H)
 START_MIN=$(date -u +%-M)
 
@@ -80,7 +80,10 @@ for i in $(seq 1 "$ATTEMPTS"); do
   if grep -qiE "Out of host capacity|Out of capacity|TooManyRequests|InternalError|\"status\": (429|500|502|503)" <<< "$out"; then
     reason=$(sed -n '/^{/,$p' <<< "$out" | jq -r '"\(.status) \(.code): \(.message)"' 2>/dev/null)
     echo "Retryable: ${reason:-unparsed error}"
-    [ "$i" -lt "$ATTEMPTS" ] && sleep "$INTERVAL"
+    if [ "$i" -lt "$ATTEMPTS" ]; then
+      sleep "$INTERVAL"
+      [[ "$reason" == 429* ]] && sleep "$INTERVAL"
+    fi
     continue
   fi
 

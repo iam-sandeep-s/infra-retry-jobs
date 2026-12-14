@@ -40,8 +40,8 @@ Optional repository variables (Settings → Secrets and variables → Actions �
 | `OCPUS` | `2` |
 | `MEMORY_GB` | `12` |
 | `BOOT_GB` | `50` |
-| `ATTEMPTS` | `5` |
-| `INTERVAL` | `50` (seconds between attempts) |
+| `ATTEMPTS` | `3` |
+| `INTERVAL` | `90` (seconds between attempts, doubled after a 429) |
 
 ## Notes
 
